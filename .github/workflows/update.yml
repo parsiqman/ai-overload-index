@@ -40,9 +40,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
-          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
-          [ "$enabled" = true ] || echo "::notice::Not published: turn on GitHub Pages in Settings, with GitHub Actions as the source."
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type) || source="off"
+          echo "Pages source: $source"
+          if [ "$source" = workflow ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not published: turn on GitHub Pages in Settings, with GitHub Actions as the source."
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
