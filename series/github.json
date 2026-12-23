@@ -1,0 +1,22 @@
+{
+  "id": "github",
+  "order": 5,
+  "name": "GitHub",
+  "what": "Public pull requests opened per month",
+  "noun": "public pull requests",
+  "value": "pull_requests",
+  "labelled": {"columns": ["codex", "copilot", "cursor", "claude", "devin", "jules"], "name": "Labelled as from a coding agent"},
+  "trend": false,
+  "chart_from": "2017-01",
+  "evidence": {
+    "grade": "measured",
+    "text": "Pull requests from six coding agents are counted directly by the branch prefix or bot account each one uses by default. This is a lower bound.",
+    "url": "https://github.com/search?q=is%3Apr+head%3Acodex%2F&type=pullrequests"
+  },
+  "caveat": "Many pull requests are made by people in their own projects, or by non-AI bots, so volume is not the same as unwanted work. No trend line is shown because early growth was too erratic: depending on the years chosen, today's volume is anywhere from under half the old trend to slightly above it. Deleted and private repositories are missing, which lowers older months.",
+  "source": {"name": "GitHub search API", "url": "https://docs.github.com/en/rest/search/search"},
+  "events": [
+    {"date": "2026-02-13", "text": "Projects can turn off pull requests or limit them to collaborators", "url": "https://github.blog/changelog/2026-02-13-new-repository-settings-for-configuring-pull-request-access/"},
+    {"date": "2026-06-29", "text": "Projects can limit new issues to collaborators", "url": "https://github.blog/changelog/2026-06-29-restrict-issue-creation-to-collaborators-only/"}
+  ]
+}

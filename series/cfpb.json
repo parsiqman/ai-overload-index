@@ -1,0 +1,20 @@
+{
+  "id": "cfpb",
+  "order": 4,
+  "name": "US consumer finance regulator (CFPB)",
+  "what": "Consumer complaints received per month",
+  "noun": "complaints",
+  "value": "complaints",
+  "trend": false,
+  "chart_from": "2017-01",
+  "evidence": {
+    "grade": "attributed",
+    "text": "The bureau blames credit repair firms, influencers and AI tools. Consumer advocates dispute that and point to real credit-report errors.",
+    "url": "https://www.consumerfinance.gov/about-us/newsroom/the-cfpb-is-correcting-flaws-to-restore-integrity-and-utility-to-the-consumer-complaint-system/"
+  },
+  "caveat": "Most complaints are about credit reports. AI is only one of several suggested causes, and its share is unknown. Only published complaints are counted. No trend line is shown because complaints were already at about twice their 2017–2019 trend in the year before ChatGPT, so part of this rise has other causes.",
+  "source": {"name": "CFPB Consumer Complaint Database", "url": "https://www.consumerfinance.gov/data-research/consumer-complaints/"},
+  "events": [
+    {"date": "2026-06-24", "text": "Requires two-factor login and asks third parties to disclose their role in a complaint", "url": "https://www.consumerfinance.gov/about-us/newsroom/the-cfpb-is-correcting-flaws-to-restore-integrity-and-utility-to-the-consumer-complaint-system/"}
+  ]
+}

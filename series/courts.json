@@ -1,0 +1,19 @@
+{
+  "id": "courts",
+  "order": 3,
+  "name": "US federal courts",
+  "what": "Civil cases filed per month by people without a lawyer",
+  "noun": "cases filed without a lawyer",
+  "value": "self_represented",
+  "share_of": {"column": "all_cases", "text": "of all civil cases"},
+  "chart_from": "2017-01",
+  "evidence": {
+    "grade": "attributed",
+    "text": "A study of federal filings found AI-written text in a fast-growing share of complaints from people without lawyers.",
+    "url": "https://avshah1.github.io/assets/pdf/papers/pro-se/Pro_Se_Automation.pdf"
+  },
+  "caveat": "More people going to court alone can mean better access to justice, not abuse. Prisoner cases are left out. Figures are published quarterly.",
+  "source": {"name": "Federal Judicial Center, Integrated Database", "url": "https://www.fjc.gov/research/idb/civil-cases-filed-terminated-and-pending-sy-1988-present"},
+  "no_events": "No court-wide rule change is recorded here yet. Individual judges have issued their own orders on AI use.",
+  "events": []
+}

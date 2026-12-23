@@ -1,0 +1,67 @@
+name: Update and publish
+on:
+  schedule:
+    - cron: "17 6 * * 2"
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Collect
+        id: collect
+        if: github.event_name != 'push'
+        continue-on-error: true  # keep the healthy sources; the last step still reports the failure
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 collect.py
+      - run: python3 -m unittest discover -s tests -t .
+      - run: python3 build.py
+      - name: Save new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Update data" && git push)
+      - name: Check whether GitHub Pages is on
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          [ "$enabled" = true ] || echo "::notice::Not published: turn on GitHub Pages in Settings, with GitHub Actions as the source."
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Report a failed source
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::A source failed, so its last good data was kept. See the Collect step."
+          exit 1
+  publish:
+    needs: update
+    # Publish even if one source failed, as long as the site itself was built.
+    if: ${{ !cancelled() && needs.update.outputs.pages == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy

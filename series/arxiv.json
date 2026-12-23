@@ -1,0 +1,21 @@
+{
+  "id": "arxiv",
+  "order": 1,
+  "name": "arXiv",
+  "what": "New research papers submitted per month",
+  "noun": "new papers",
+  "value": "submissions",
+  "chart_from": "2015-01",
+  "evidence": {
+    "grade": "attributed",
+    "text": "arXiv says a surge in AI-assisted writing overwhelmed its old way of moderating.",
+    "url": "https://theregister.com/ai-and-ml/2026/10/02/arxiv-imposes-rate-limit-on-paper-submissions-to-stem-the-ai-slop-tide/5300899"
+  },
+  "caveat": "Counts everything given an arXiv number, including papers later withdrawn. The October 2026 cap limits what can be submitted, so later months understate demand.",
+  "source": {"name": "arXiv public bulk-data bucket", "url": "https://console.cloud.google.com/storage/browser/arxiv-dataset"},
+  "events": [
+    {"date": "2025-10-31", "text": "Computer science stops accepting review and position papers that have not passed peer review", "url": "https://blog.arxiv.org/2025/10/31/attention-authors-updated-practice-for-review-articles-and-position-papers-in-arxiv-cs-category/"},
+    {"date": "2026-01-21", "text": "An institutional email alone no longer qualifies new authors to submit", "url": "https://blog.arxiv.org/category/arxiv-support"},
+    {"date": "2026-10-01", "text": "Submitters limited to two papers a month", "url": "https://info.arxiv.org/help/moderation/index.html"}
+  ]
+}

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Overload Index</title>
+<meta name="description" content="How much more work institutions are receiving since generative AI made it nearly free to submit things, and how they are responding.">
+<style>
+:root{color-scheme:light;--page:#fff;--ink:#191919;--soft:#666;--rule:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--s2:#f47230;--link:#1b64be}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#191919;--ink:#efefef;--soft:#9c9c9c;--rule:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--link:#84b9f3}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:56px 24px 80px}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,summary:focus-visible,.chart:focus-visible{outline:2px solid var(--s1);outline-offset:3px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.08;letter-spacing:-.025em;margin:0 0 16px;font-weight:700}
+.lede{font-size:20px;line-height:1.5;max-width:62ch;margin:0 0 8px;text-wrap:pretty}
+.updated,.data,figcaption,.legend{color:var(--soft);font-size:15px}
+.overview{width:100%;border-collapse:collapse;margin:40px 0 0;font-size:16px;line-height:1.4}
+.overview thead th{color:var(--soft);font-weight:400;font-size:15px;padding-bottom:8px}
+.overview th,.overview td{text-align:left;vertical-align:top;padding:14px 20px 14px 0;border-bottom:1px solid var(--rule)}
+.overview th[scope=row]{font-weight:600;width:32%}
+.overview td:nth-child(2){white-space:nowrap}
+.overview td:last-child,.overview th:last-child{padding-right:0}
+.overview span{display:block;color:var(--soft);font-weight:400;font-size:15px}
+section{margin-top:88px;scroll-margin-top:24px}
+.where{margin:0 0 6px;font-weight:600}.where a{color:var(--soft);text-decoration:none}.where a:hover{text-decoration:underline}
+h2{font-size:clamp(23px,3.6vw,30px);line-height:1.22;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 6px}
+.facts{margin:0;padding-left:20px;max-width:66ch}
+figure{margin:28px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:4px}
+.legend i{display:inline-block;width:18px;border-top:2px solid;margin-right:7px;vertical-align:middle}
+.legend i.dash{border-top-style:dashed}
+.chart{position:relative;height:320px;margin-top:10px}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart text{fill:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.chart .num{fill:var(--page);font-size:12px;font-weight:600}
+.tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--page);border:1px solid var(--axis);border-radius:6px;padding:8px 11px;font-size:14px;line-height:1.45;white-space:nowrap;visibility:hidden}
+.tip b{display:block}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;margin-top:28px;font-size:16px}
+.notes p{margin:0 0 18px}
+.events{list-style:none;margin:0;padding:0}.events li{display:flex;gap:10px;margin-bottom:12px}
+.events time{display:block;color:var(--soft);font-size:15px}
+.n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--page);font-size:12px;font-weight:600;display:grid;place-items:center;margin-top:3px}
+.data{margin:8px 0}
+summary{cursor:pointer;font-size:15px;color:var(--link)}
+.scroll{max-height:340px;overflow:auto;margin-top:10px;border:1px solid var(--rule)}
+.figures{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.figures th,.figures td{padding:6px 12px;text-align:right;border-bottom:1px solid var(--rule)}
+.figures th:first-child,.figures td:first-child{text-align:left}
+.figures tr:first-child th{position:sticky;top:0;background:var(--page)}
+.method p,.method dd{max-width:68ch}.method dt{font-weight:600}.method dd{margin:0 0 10px}
+@media (max-width:640px){
+  main{padding:36px 18px 60px}section{margin-top:64px}.notes{grid-template-columns:1fr}
+  .chart{height:260px}
+  .overview thead{display:none}.overview tr{display:block;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .overview th[scope=row],.overview td{display:block;width:auto;border:0;padding:0 0 6px}
+  .overview td::before{content:attr(data-label) ": ";color:var(--soft)}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>AI Overload Index</h1>
+  <p class="lede">Generative AI made it nearly free to submit a paper, a bug report, a code change or a song. This index tracks how much more institutions now receive, and what they change to cope.</p>
+  <p class="updated">Updated {{UPDATED}}. Counts come from official or public records, and every series can be downloaded.</p>
+  <table class="overview">
+    <thead><tr><th>Institution</th><th>Change</th><th>Role of AI</th><th>Latest response</th></tr></thead>
+    <tbody>{{OVERVIEW}}</tbody>
+  </table>
+</header>
+{{SECTIONS}}
+<section class="method" id="method">
+  <h2>How to read this</h2>
+  <p>Where there is a dashed trend line, it extends the institution's 2017–2019 growth rate and seasonal pattern. Those are the last three years before the pandemic. It shows what would have happened if nothing had changed. It is not a forecast, and a gap above it does not prove AI is the cause.</p>
+  <p>As a check, the same method was applied to the year before ChatGPT was released, when the multiple should be close to 1. The results are: {{PLACEBO}}.</p>
+  <p>Each series is labelled by how strong its link to AI is:</p>
+  <dl>{{GRADES}}</dl>
+  <p>There is no single combined score. Papers, security flaws and songs cannot be added together in a way that means anything. More submissions are also not always bad: some are people using a service they could not use before.</p>
+</section>
+</main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const NS = 'http://www.w3.org/2000/svg';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const at = d => { const [y, m, day] = d.split('-').map(Number); return y * 12 + m - 1 + (day ? (day - 1) / 31 : 0); };
+const label = m => MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+const short = v => v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? +(v / 1e3).toFixed(1) + 'k' : String(v);
+const CHATGPT = '2022-11-30';
+
+function el(parent, tag, attrs, text) {
+  const node = document.createElementNS(NS, tag);
+  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  if (text != null) node.textContent = text;
+  return parent.appendChild(node);
+}
+function ticks(max) {
+  const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].find(s => s * mag >= raw) * mag;
+  const out = [];
+  for (let v = 0; v < max + step * .999; v += step) out.push(v);
+  return out;
+}
+function draw(box) {
+  const s = DATA[box.dataset.chart], pts = s.points, pct = s.disclosed;
+  const W = box.clientWidth, H = box.clientHeight, L = 44, R = 12, T = 30, B = 26;
+  box.replaceChildren();
+  const svg = el(box, 'svg', {viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true'});
+  const x0 = at(pts[0].m), x1 = Math.max(at(pts.at(-1).m), ...s.events.map(e => at(e.date)));
+  const ys = ticks(Math.max(...pts.map(p => Math.max(p.v, p.e || 0)))), top = ys.at(-1);
+  const X = t => L + (t - x0) / (x1 - x0) * (W - L - R), Y = v => H - B - v / top * (H - T - B);
+
+  for (const v of ys) {
+    el(svg, 'line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v ? 'var(--rule)' : 'var(--axis)'});
+    el(svg, 'text', {x: L - 8, y: Y(v) + 4, 'text-anchor': 'end'}, pct ? v + '%' : short(v));
+  }
+  const y0 = Math.ceil(x0 / 12), y1 = Math.floor(x1 / 12), every = Math.ceil((y1 - y0 + 1) * 52 / (W - L - R));
+  for (let y = y0; y <= y1; y += every) el(svg, 'text', {x: X(y * 12), y: H - 6, 'text-anchor': 'middle'}, y);
+
+  if (at(CHATGPT) > x0) {
+    const x = X(at(CHATGPT));
+    el(svg, 'line', {x1: x, x2: x, y1: T, y2: H - B, stroke: 'var(--axis)'});
+    el(svg, 'text', {x: x - 6, y: T + 10, 'text-anchor': 'end'}, 'ChatGPT released');
+  }
+  // Rule changes: numbered to match the list under the chart, nudged apart when close.
+  let previous = Infinity;
+  [...s.events].map((e, i) => ({x: X(at(e.date)), n: i + 1})).reverse().forEach(e => {
+    const cx = Math.min(e.x, previous - 20); previous = cx;
+    el(svg, 'path', {d: `M${cx},20 L${e.x},${T} V${H - B}`, fill: 'none', stroke: 'var(--soft)', 'stroke-dasharray': '1 3'});
+    el(svg, 'circle', {cx, cy: 11, r: 9, fill: 'var(--ink)'});
+    el(svg, 'text', {x: cx, y: 15, 'text-anchor': 'middle', class: 'num'}, e.n);
+  });
+
+  const line = (key, attrs) => {
+    const d = pts.filter(p => p[key] != null).map((p, i) => (i ? 'L' : 'M') + X(at(p.m)).toFixed(1) + ',' + Y(p[key]).toFixed(1)).join('');
+    el(svg, 'path', {d, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...attrs});
+  };
+  if (pts[0].e != null) line('e', {stroke: 'var(--soft)', 'stroke-dasharray': '5 5', 'stroke-width': 1.5});
+  if (s.labelled) line('a', {stroke: 'var(--s2)'});
+  line('v', {stroke: 'var(--s1)'});
+  if (pct) for (const p of pts) el(svg, 'circle', {cx: X(at(p.m)), cy: Y(p.v), r: 5, fill: 'var(--s1)', stroke: 'var(--page)', 'stroke-width': 2});
+
+  const cross = el(svg, 'line', {y1: T, y2: H - B, stroke: 'var(--soft)', visibility: 'hidden'});
+  const dot = el(svg, 'circle', {r: 5, fill: 'var(--s1)', stroke: 'var(--page)', 'stroke-width': 2, visibility: 'hidden'});
+  const tip = box.appendChild(document.createElement('div')); tip.className = 'tip';
+  let current = pts.length - 1;
+  const show = i => {
+    current = Math.max(0, Math.min(pts.length - 1, i));
+    const p = pts[current], x = X(at(p.m)), f = v => pct ? v + '%' : v.toLocaleString('en');
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); dot.setAttribute('cx', x); dot.setAttribute('cy', Y(p.v));
+    tip.replaceChildren();
+    const head = document.createElement('b'); head.textContent = label(p.m); tip.append(head);
+    const rows = [[pct ? 'AI share' : 'Actual', p.v], ['From agents', p.a], ['Trend', p.e]].filter(r => r[1] != null);
+    for (const [k, v] of rows) { const d = document.createElement('div'); d.textContent = `${k}: ${f(v)}`; tip.append(d); }
+    const w = tip.offsetWidth;
+    tip.style.transform = `translate(${x + 12 + w > W ? Math.max(0, x - 12 - w) : x + 12}px,${T + 8}px)`;
+    for (const n of [cross, dot]) n.setAttribute('visibility', 'visible');
+    tip.style.visibility = 'visible';
+  };
+  const hide = () => { for (const n of [cross, dot]) n.setAttribute('visibility', 'hidden'); tip.style.visibility = 'hidden'; };
+  box.onpointermove = box.onpointerdown = ev => {
+    const x = ev.clientX - box.getBoundingClientRect().left;
+    let best = 0;
+    pts.forEach((p, i) => { if (Math.abs(X(at(p.m)) - x) < Math.abs(X(at(pts[best].m)) - x)) best = i; });
+    show(best);
+  };
+  box.onpointerleave = box.onblur = hide;
+  box.onkeydown = ev => {
+    const step = {ArrowLeft: -1, ArrowRight: 1}[ev.key];
+    if (step) { ev.preventDefault(); show(tip.style.visibility === 'visible' ? current + step : current); }
+    if (ev.key === 'Escape') hide();
+  };
+}
+for (const box of document.querySelectorAll('[data-legend]')) {
+  const s = DATA[box.dataset.legend];
+  if (s.disclosed) continue;
+  const items = [['Actual', 'var(--s1)'], ...(s.labelled ? [[s.labelled.name, 'var(--s2)']] : []), ...(s.trend === false ? [] : [['2017–2019 trend continued', 'var(--soft)', 'dash']])];
+  for (const [name, color, cls] of items) {
+    const span = document.createElement('span'), i = document.createElement('i');
+    i.style.borderColor = color; if (cls) i.className = cls;
+    span.append(i, name); box.append(span);
+  }
+}
+const charts = document.querySelectorAll('[data-chart]');
+const watch = new ResizeObserver(entries => entries.forEach(e => draw(e.target)));
+charts.forEach(c => watch.observe(c));
+</script>
+</body>
+</html>

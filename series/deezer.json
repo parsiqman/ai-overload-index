@@ -1,0 +1,22 @@
+{
+  "id": "deezer",
+  "order": 6,
+  "name": "Deezer",
+  "what": "Share of daily music uploads that are fully AI-generated",
+  "noun": "AI-generated tracks a day",
+  "value": "ai_share_pct",
+  "disclosed": true,
+  "latest_label": "over 50%",
+  "chart_from": "2025-01",
+  "evidence": {
+    "grade": "measured",
+    "text": "Deezer runs its own AI-music detector on uploads and publishes the results.",
+    "url": "https://www.deezer.com/explore/features/ai-labelling/"
+  },
+  "caveat": "Only the months Deezer has announced are shown, and nobody outside Deezer has checked them. It described the latest figure as over 50% at its June 2026 peak. It also says these tracks get only 1–3% of streams.",
+  "source": {"name": "Deezer announcements, linked per row in the CSV", "url": "https://newsroom-deezer.com/"},
+  "events": [
+    {"date": "2025-06-20", "text": "Deezer starts labelling AI-generated music", "url": "https://techcrunch.com/2025/06/20/deezer-starts-labeling-ai-generated-music-to-tackle-streaming-fraud"},
+    {"date": "2026-10-13", "text": "Announces a setting that hides AI-generated music from search", "url": "https://www.musicbusinessworldwide.com/deezer-to-let-users-block-ai-generated-music-from-search-results/"}
+  ]
+}

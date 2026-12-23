@@ -1,0 +1,20 @@
+{
+  "id": "nvd",
+  "order": 2,
+  "name": "US National Vulnerability Database",
+  "what": "Software security flaws published per month",
+  "noun": "security flaws",
+  "value": "published",
+  "backlog": "not_enriched",
+  "chart_from": "2017-01",
+  "evidence": {
+    "grade": "attributed",
+    "text": "Security firm Tenable reports that NIST, which runs the database, named AI bug-finding tools as a driver of the rise.",
+    "url": "https://tenable.com/blog/why-the-approaching-flood-of-vulnerabilities-changes-everything-and-what-to-do-about-it"
+  },
+  "caveat": "More published flaws can mean better detection, not worse software. Rejected records are excluded.",
+  "source": {"name": "NVD feeds, mirrored by Fraunhofer FKIE", "url": "https://github.com/fkie-cad/nvd-json-data-feeds"},
+  "events": [
+    {"date": "2026-04-15", "text": "NIST stops analysing every record and prioritises the highest-risk ones", "url": "https://www.nist.gov/news-events/news/2026/04/nist-updates-nvd-operations-address-record-cve-growth"}
+  ]
+}
