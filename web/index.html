@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="{{URL}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Overload Index">
+<meta property="og:title" content="{{HEADLINE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:url" content="{{URL}}">
+{{PREVIEW}}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 25h9L20 21 28 4' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ROOT}}style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>AI Overload Index</h1>
+  <p class="tagline">{{TAGLINE}}</p>
+  <p class="lede">Generative AI made it nearly free to submit a paper, a lawsuit, a code change or a song. This index tracks how much more institutions now receive, and what they change to cope.</p>
+  <p class="updated">Updated {{UPDATED}}. Counts come from official or public records, and every series can be downloaded.</p>
+  <table class="overview">
+    <thead><tr><th>Institution</th><th>Change</th><th>Role of AI</th><th>Latest response</th></tr></thead>
+    <tbody>{{OVERVIEW}}</tbody>
+  </table>
+</header>
+{{SECTIONS}}
+<section class="method" id="method">
+  <h2>How to read this</h2>
+  <p>Where there is a dashed trend line, it extends the institution's 2017–2019 growth rate and seasonal pattern. Those are the last three years before the pandemic. It shows what would have happened if nothing had changed. It is not a forecast, and a gap above it does not prove AI is the cause.</p>
+  <p>As a check, the same method was applied to the year before ChatGPT was released, when the multiple should be close to 1. The results are: {{PLACEBO}}.</p>
+  <p>Each series is labelled by how strong its link to AI is:</p>
+  <dl>{{GRADES}}</dl>
+  <p>There is no single combined score. Papers, security flaws and songs cannot be added together in a way that means anything. More submissions are also not always bad: some are people using a service they could not use before.</p>
+</section>
+</main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script src="{{ROOT}}chart.js"></script>
+</body>
+</html>

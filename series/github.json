@@ -1,9 +1,11 @@
 {
   "id": "github",
+  "slug": "github-pull-requests",
+  "title": "GitHub pull requests and AI coding agents",
   "order": 5,
   "name": "GitHub",
   "what": "Public pull requests opened per month",
-  "noun": "public pull requests",
+  "noun": "public GitHub pull requests",
   "value": "pull_requests",
   "labelled": {"columns": ["codex", "copilot", "cursor", "claude", "devin", "jules"], "name": "Labelled as from a coding agent"},
   "trend": false,

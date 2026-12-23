@@ -16,14 +16,18 @@ Tracks how much more institutions receive now that AI makes submitting things ne
 ```bash
 python3 collect.py          # refresh data/, or name sources: collect.py arxiv nvd
 python3 -m unittest discover -s tests -t .
-python3 build.py            # writes site/index.html
+python3 build.py            # writes site/: a home page plus one page per chart
 ```
 
 `collect.py github` works without a token but runs faster and more reliably with `GITHUB_TOKEN` set. A first backfill of GitHub or CFPB takes 5–15 minutes because both limit request rates. Later runs only refresh the last three months.
 
+Each chart page gets a 1200×630 link preview image, drawn with Chrome or Chromium. Without a browser the site still builds, but shared links show no image.
+
 ## Publish it
 
 `.github/workflows/update.yml` refreshes the data, runs the tests and saves the result every Tuesday. To also publish the site, set **Settings → Pages → Source** to **GitHub Actions**. On GitHub's free plan the repository must be public for this. Until Pages is on, the publish step is skipped.
+
+When the address changes, for example to your own domain, update `SITE_URL` at the top of `build.py`. Link previews need the full address.
 
 ## When an update is refused
 
@@ -32,7 +36,7 @@ A collector keeps the old file and fails if the new data looks like a source out
 ## Add a series
 
 1. Write `collectors/<id>.py` with a `collect()` that calls `write_csv`, and add it to `SOURCES` in `collect.py`.
-2. Describe it in `series/<id>.json`. Every claim and event needs a source link.
+2. Describe it in `series/<id>.json`. Its `slug` becomes the page address, so do not change it once shared. Name the institution in `noun`, because the headline is shared on its own. Every claim and event needs a source link.
 3. Set `evidence.grade`:
    - `measured`: the source identifies AI-made items directly.
    - `attributed`: the institution or an outside expert names AI as part of the cause.

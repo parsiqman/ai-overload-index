@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="{{URL}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Overload Index">
+<meta property="og:title" content="{{HEADLINE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:url" content="{{URL}}">
+{{PREVIEW}}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 25h9L20 21 28 4' fill='none' stroke='%23257de0' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ROOT}}style.css">
+</head>
+<body class="page">
+<main>
+<p class="crumb"><a href="../">AI Overload Index</a> <span>{{TAGLINE}}</span></p>
+{{SECTIONS}}
+<nav class="others" aria-label="Other charts"><h2>Other charts</h2><ul>{{OTHERS}}</ul>
+<p><a href="../#method">How the trend line and AI labels work</a></p></nav>
+</main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script src="{{ROOT}}chart.js"></script>
+</body>
+</html>

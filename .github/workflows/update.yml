@@ -28,7 +28,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 collect.py
       - run: python3 -m unittest discover -s tests -t .
-      - run: python3 build.py
+      - run: python3 build.py --require-previews
       - name: Save new data
         run: |
           git config user.name "github-actions[bot]"

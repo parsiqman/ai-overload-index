@@ -1,9 +1,11 @@
 {
   "id": "courts",
+  "slug": "lawsuits-without-lawyers",
+  "title": "US federal lawsuits filed without a lawyer",
   "order": 3,
   "name": "US federal courts",
   "what": "Civil cases filed per month by people without a lawyer",
-  "noun": "cases filed without a lawyer",
+  "noun": "US federal cases filed without a lawyer",
   "value": "self_represented",
   "share_of": {"column": "all_cases", "text": "of all civil cases"},
   "chart_from": "2017-01",

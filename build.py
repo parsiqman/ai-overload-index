@@ -1,14 +1,26 @@
-"""Build the static site into site/ from data/*.csv and series/*.json."""
+"""Build the static site into site/ from data/*.csv, series/*.json and web/.
+
+Link previews are screenshots, so they need Chrome or Chromium. Without it the site
+still builds, but shared links show no image. Pass --require-previews to fail instead.
+"""
 import datetime as dt
 import html
 import json
-import pathlib
 import shutil
+import struct
+import subprocess
+import sys
+import tempfile
 
 import baseline
 from collectors.common import DATA, ROOT, add_months, read_csv
 
 SITE = ROOT / "site"
+WEB = ROOT / "web"
+# The public address. Link previews need it in full, so change it when the domain changes.
+SITE_URL = "https://parsiqman.github.io/ai-overload-index/"
+TAGLINE = "How AI is flooding courts, science and software"
+BROWSERS = ["google-chrome", "chromium", "chromium-browser", "/opt/pw-browsers/chromium"]
 GRADES = {
     "measured": ("AI measured", "The source identifies AI-made items directly."),
     "attributed": ("AI named as a cause", "The institution or an outside expert says AI drives part of the rise."),
@@ -115,20 +127,59 @@ def link(url, text):
     return f'<a href="{esc(url)}">{esc(text)}</a>'
 
 
+def fill(template, values):
+    page = (WEB / template).read_text(encoding="utf-8")
+    for key, value in values.items():
+        page = page.replace("{{" + key + "}}", value)
+    return page
+
+
+def chart_data(*series):
+    keys = ("points", "events", "disclosed", "labelled", "trend")
+    data = {s["id"]: {k: s.get(k) for k in keys} for s in series}
+    return json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def figure(s, events=False):
+    return (
+        f'<figure><figcaption>{esc(s["what"])}</figcaption><div class="legend" data-legend="{s["id"]}"></div>'
+        f'<div class="chart" data-chart="{s["id"]}"{" data-events" if events else ""} tabindex="0" role="img" '
+        f'aria-label="{esc(s["headline"])}. Full figures can be downloaded as a CSV."></div></figure>'
+    )
+
+
+def fact_list(s):
+    return f'<ul class="facts">{"".join(f"<li>{esc(f)}</li>" for f in s["facts"])}</ul>' if s["facts"] else ""
+
+
 def overview_row(s):
     response = "None recorded yet"
     if s["events"]:
         event = s["events"][-1]
         response = f'{esc(event["text"])}<span>{date_name(event["date"])}</span>'
     return (
-        f'<tr><th scope="row"><a href="#{s["id"]}">{esc(s["name"])}</a><span>{esc(s["what"])}</span></th>'
+        f'<tr><th scope="row"><a href="{s["slug"]}/">{esc(s["name"])}</a><span>{esc(s["what"])}</span></th>'
         f'<td data-label="Change"><b>{esc(s["change"])}</b></td>'
         f'<td data-label="Role of AI">{esc(GRADES[s["evidence"]["grade"]][0])}</td>'
         f'<td data-label="Latest response">{response}</td></tr>'
     )
 
 
-def section(s):
+def summary_section(s):
+    """The short version on the home page."""
+    return f"""
+<section id="{s['id']}">
+  <p class="where"><a href="{s['slug']}/">{esc(s['name'])}</a></p>
+  <h2>{esc(s['headline'])}</h2>
+  {fact_list(s)}
+  {figure(s)}
+  <p class="care"><b>Read with care.</b> {esc(s['caveat'])}</p>
+  <p class="more"><a href="{s['slug']}/">{esc(s['name'])}: rule changes, sources and data</a></p>
+</section>"""
+
+
+def full_section(s, has_preview):
+    """Everything about one series, on its own page."""
     events = "".join(
         f'<li><span class="n">{i}</span><div>{link(e["url"], e["text"])}<time datetime="{e["date"]}">{date_name(e["date"])}</time></div></li>'
         for i, e in enumerate(s["events"], 1)
@@ -139,50 +190,113 @@ def section(s):
         "<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>" for row in body
     )
     grade, _ = GRADES[s["evidence"]["grade"]]
-    facts = "".join(f"<li>{esc(f)}</li>" for f in s["facts"])
+    image = f'<a href="preview.png" download="{s["slug"]}.png">Download image</a>' if has_preview else ""
     return f"""
-<section id="{s['id']}">
-  <p class="where"><a href="#{s['id']}">{esc(s['name'])}</a></p>
-  <h2>{esc(s['headline'])}</h2>
-  {f'<ul class="facts">{facts}</ul>' if facts else ''}
-  <figure>
-    <figcaption>{esc(s['what'])}</figcaption>
-    <div class="legend" data-legend="{s['id']}"></div>
-    <div class="chart" data-chart="{s['id']}" tabindex="0" role="img" aria-label="{esc(s['headline'])}. Full figures are in the table below."></div>
-  </figure>
+<section>
+  <p class="where">{esc(s['name'])}</p>
+  <h1>{esc(s['headline'])}</h1>
+  {fact_list(s)}
+  {figure(s, events=True)}
+  <p class="share"><button type="button" data-copy>Copy link</button>{image}<a href="{s['id']}.csv" download>Download CSV</a></p>
   <div class="notes">
     <div><h3>How the institution responded</h3>{responses}</div>
     <div><h3>{esc(grade)}</h3><p>{esc(s['evidence']['text'])} {link(s['evidence']['url'], 'Source')}</p>
     <h3>Read with care</h3><p>{esc(s['caveat'])}</p></div>
   </div>
-  <p class="data">Data: {link(s['source']['url'], s['source']['name'])}. <a href="data/{s['id']}.csv" download>Download CSV</a></p>
+  <p class="data">Data: {link(s['source']['url'], s['source']['name'])}. Latest month: {month_name(s['latest'])}.</p>
   <details><summary>Show the figures as a table</summary><div class="scroll"><table class="figures">{table}</table></div></details>
 </section>"""
 
 
-def build():
+def find_browser():
+    return next((path for name in BROWSERS if (path := shutil.which(name))), None)
+
+
+def render_card(browser, folder, body, data, source):
+    """Draw a 1200x630 link preview in `folder` by photographing a small page."""
+    page = folder / "card.html"
+    page.write_text(fill("card.html", {"SECTIONS": body, "DATA": data, "SOURCE": esc(source), "ROOT": f"{SITE.as_uri()}/"}), encoding="utf-8")
+    image = folder / "preview.png"
+    with tempfile.TemporaryDirectory() as profile:
+        subprocess.run(
+            [browser, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={profile}",
+             "--blink-settings=preferredColorScheme=1", "--force-device-scale-factor=2", "--window-size=600,315",
+             "--virtual-time-budget=2000", f"--screenshot={image}", page.as_uri()],
+            check=True, capture_output=True, timeout=60,
+        )
+    page.unlink()
+    size = struct.unpack(">II", image.read_bytes()[16:24])
+    if size != (1200, 630):
+        raise RuntimeError(f"{image} is {size}, not 1200x630")
+
+
+def preview_tags(path, version, alt):
+    image = f"{SITE_URL}{path}preview.png?v={version}"  # a new address each month, so sites refetch it
+    return (
+        f'<meta property="og:image" content="{esc(image)}">\n<meta property="og:image:width" content="1200">\n'
+        f'<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{esc(alt)}">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+    )
+
+
+def build(require_previews=False):
     series = load_series()
+    browser = find_browser()
+    if require_previews and not browser:
+        sys.exit("Link previews need Chrome or Chromium, and none was found.")
     if SITE.exists():
         shutil.rmtree(SITE)
-    (SITE / "data").mkdir(parents=True)
-    for s in series:
-        shutil.copy(DATA / f"{s['id']}.csv", SITE / "data")
-    payload = {s["id"]: {k: s.get(k) for k in ("points", "events", "disclosed", "labelled", "trend")} for s in series}
-    grades = "".join(f"<dt>{esc(name)}</dt><dd>{esc(text)}</dd>" for name, text in GRADES.values())
-    page = (ROOT / "template.html").read_text(encoding="utf-8")
+    SITE.mkdir()
+    for name in ("style.css", "chart.js"):
+        shutil.copy(WEB / name, SITE)
     today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
-    for key, value in {
-        "{{UPDATED}}": date_name(today),
-        "{{OVERVIEW}}": "".join(map(overview_row, series)),
-        "{{SECTIONS}}": "".join(map(section, series)),
-        "{{GRADES}}": grades,
-        "{{PLACEBO}}": "; ".join(f"{s['name']} {s['placebo']:.1f}" for s in series if "placebo" in s),
-        "{{DATA}}": json.dumps(payload, separators=(",", ":")).replace("<", "\\u003c"),
-    }.items():
-        page = page.replace(key, value)
-    (SITE / "index.html").write_text(page, encoding="utf-8")
-    print(f"Built {SITE / 'index.html'} with {len(series)} series")
+
+    for s in series:
+        folder, path = SITE / s["slug"], f"{s['slug']}/"
+        folder.mkdir()
+        shutil.copy(DATA / f"{s['id']}.csv", folder)
+        if browser:
+            render_card(browser, folder, f"<h1>{esc(s['headline'])}</h1>{figure(s)}", chart_data(s), f"Data: {s['source']['name']}")
+        others = "".join(
+            f'<li><a href="../{o["slug"]}/">{esc(o["title"])}</a><b>{esc(o["change"])}</b></li>' for o in series if o is not s
+        )
+        (folder / "index.html").write_text(fill("chart.html", {
+            "TITLE": f"{esc(s['title'])} | AI Overload Index",
+            "HEADLINE": esc(s["headline"]),
+            "DESCRIPTION": esc(f"{s['what']}, with rule changes, sources and data to download. {' '.join(s['facts'][:1])}".strip()),
+            "URL": SITE_URL + path,
+            "PREVIEW": preview_tags(path, s["latest"], s["headline"]) if browser else "",
+            "TAGLINE": TAGLINE,
+            "SECTIONS": full_section(s, bool(browser)),
+            "OTHERS": others,
+            "DATA": chart_data(s),
+            "ROOT": "../",
+        }), encoding="utf-8")
+
+    if browser:
+        rows = "".join(f"<tr><td>{esc(s['name'])}</td><td>{esc(s['change'])}</td></tr>" for s in series)
+        render_card(browser, SITE, f'<h1>{TAGLINE}</h1><table class="index">{rows}</table>', "{}", f"Updated {date_name(today)}")
+    (SITE / "index.html").write_text(fill("index.html", {
+        "TITLE": f"AI Overload Index: {TAGLINE[0].lower()}{TAGLINE[1:]}",
+        "HEADLINE": f"AI Overload Index: {TAGLINE[0].lower()}{TAGLINE[1:]}",
+        "DESCRIPTION": "How much more work institutions receive since generative AI made submitting things nearly free, and how they respond. Open data, updated weekly.",
+        "URL": SITE_URL,
+        "PREVIEW": preview_tags("", today, "Latest change for each institution in the index") if browser else "",
+        "TAGLINE": TAGLINE,
+        "UPDATED": date_name(today),
+        "OVERVIEW": "".join(map(overview_row, series)),
+        "SECTIONS": "".join(map(summary_section, series)),
+        "GRADES": "".join(f"<dt>{esc(name)}</dt><dd>{esc(text)}</dd>" for name, text in GRADES.values()),
+        "PLACEBO": "; ".join(f"{s['name']} {s['placebo']:.1f}" for s in series if "placebo" in s),
+        "DATA": chart_data(*series),
+        "ROOT": "",
+    }), encoding="utf-8")
+    pages = [SITE_URL] + [f"{SITE_URL}{s['slug']}/" for s in series]
+    (SITE / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in pages) + "</urlset>\n", encoding="utf-8")
+    print(f"Built {len(pages)} pages in {SITE}, {'with' if browser else 'WITHOUT'} link previews")
 
 
 if __name__ == "__main__":
-    build()
+    build("--require-previews" in sys.argv)

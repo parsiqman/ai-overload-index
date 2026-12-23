@@ -1,9 +1,11 @@
 {
   "id": "arxiv",
+  "slug": "arxiv-submissions",
+  "title": "arXiv submissions per month",
   "order": 1,
   "name": "arXiv",
   "what": "New research papers submitted per month",
-  "noun": "new papers",
+  "noun": "new arXiv papers",
   "value": "submissions",
   "chart_from": "2015-01",
   "evidence": {

@@ -1,9 +1,11 @@
 {
   "id": "cfpb",
+  "slug": "consumer-complaints",
+  "title": "US consumer finance complaints per month",
   "order": 4,
   "name": "US consumer finance regulator (CFPB)",
   "what": "Consumer complaints received per month",
-  "noun": "complaints",
+  "noun": "complaints to the US consumer finance regulator",
   "value": "complaints",
   "trend": false,
   "chart_from": "2017-01",

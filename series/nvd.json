@@ -1,9 +1,11 @@
 {
   "id": "nvd",
+  "slug": "security-flaws",
+  "title": "Software security flaws (CVEs) published per month",
   "order": 2,
   "name": "US National Vulnerability Database",
   "what": "Software security flaws published per month",
-  "noun": "security flaws",
+  "noun": "software security flaws published",
   "value": "published",
   "backlog": "not_enriched",
   "chart_from": "2017-01",

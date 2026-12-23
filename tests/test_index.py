@@ -1,8 +1,10 @@
 import json
 import math
+import re
 import unittest
 
 import baseline
+import build
 from collectors import common
 
 
@@ -80,6 +82,36 @@ class PublishedData(unittest.TestCase):
     def test_arxiv_matches_independently_reported_totals(self):
         counts = {r["month"]: int(r["submissions"]) for r in common.read_csv("arxiv")}
         self.assertEqual((counts["2024-09"], counts["2026-09"], counts["2026-10"]), (20569, 40363, 42152))
+
+
+class Pages(unittest.TestCase):
+    """The site as built, with link previews when a browser is available."""
+
+    @classmethod
+    def setUpClass(cls):
+        build.build()
+        cls.pages = sorted(build.SITE.rglob("index.html"))
+
+    def test_every_series_has_a_page_with_its_own_headline(self):
+        headlines = [re.search(r'og:title" content="([^"]+)', p.read_text()).group(1) for p in self.pages]
+        self.assertEqual(len(headlines), len(set(headlines)))
+        self.assertEqual(len(self.pages), len(list((common.ROOT / "series").glob("*.json"))) + 1)
+
+    def test_no_placeholders_or_broken_internal_links(self):
+        for page in self.pages:
+            text = page.read_text()
+            self.assertNotIn("{{", text, page)
+            for target in re.findall(r'(?:href|src)="([^"#:]+)[^":]*"', text):
+                path = page.parent / target
+                self.assertTrue((path / "index.html" if path.is_dir() else path).exists(), (page, target))
+
+    def test_shared_images_are_full_addresses_that_exist(self):
+        if not build.find_browser():
+            self.skipTest("no browser to draw previews with")
+        for page in self.pages:
+            image = re.search(r'og:image" content="([^"?]+)', page.read_text()).group(1)
+            self.assertTrue(image.startswith(build.SITE_URL), page)
+            self.assertTrue((build.SITE / image.removeprefix(build.SITE_URL)).exists(), image)
 
 
 if __name__ == "__main__":
